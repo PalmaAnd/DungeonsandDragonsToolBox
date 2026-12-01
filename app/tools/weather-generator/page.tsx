@@ -8,13 +8,16 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Cloud, Sun, CloudRain, CloudSnow, CloudLightning, Wind } from 'lucide-react'
 import React from 'react'
 
-type Climate = 'temperate' | 'tropical' | 'arid' | 'arctic'
-type Season = 'spring' | 'summer' | 'autumn' | 'winter'
+import {
+    CLIMATES as climates,
+    SEASONS as seasons,
+    generateWeather as rollWeather,
+    type Climate,
+    type Season,
+    type WeatherKind,
+} from '@/core/generators/weather'
 
-const climates: Climate[] = ['temperate', 'tropical', 'arid', 'arctic']
-const seasons: Season[] = ['spring', 'summer', 'autumn', 'winter']
-
-const weatherTypes = {
+const weatherTypes: Record<WeatherKind, { icon: typeof Sun; label: string }> = {
     clear: { icon: Sun, label: 'Clear' },
     cloudy: { icon: Cloud, label: 'Cloudy' },
     rainy: { icon: CloudRain, label: 'Rainy' },
@@ -26,51 +29,13 @@ const weatherTypes = {
 export default function WeatherGenerator() {
     const [climate, setClimate] = useState<Climate>('temperate')
     const [season, setSeason] = useState<Season>('spring')
-    const [weather, setWeather] = useState<keyof typeof weatherTypes | null>(null)
+    const [weather, setWeather] = useState<WeatherKind | null>(null)
     const [temperature, setTemperature] = useState<number | null>(null)
 
     const generateWeather = () => {
-        let possibleWeather: (keyof typeof weatherTypes)[] = ['clear', 'cloudy', 'rainy', 'windy']
-        let tempRange: [number, number] = [0, 0]
-
-        switch (climate) {
-            case 'temperate':
-                if (season === 'winter') {
-                    possibleWeather.push('snowy')
-                    tempRange = [-5, 10]
-                } else if (season === 'summer') {
-                    tempRange = [15, 30]
-                } else {
-                    tempRange = [5, 20]
-                }
-                break
-            case 'tropical':
-                possibleWeather = ['clear', 'cloudy', 'rainy', 'stormy']
-                tempRange = [20, 35]
-                break
-            case 'arid':
-                possibleWeather = ['clear', 'windy']
-                if (season === 'summer') {
-                    tempRange = [30, 45]
-                } else {
-                    tempRange = [10, 25]
-                }
-                break
-            case 'arctic':
-                possibleWeather = ['clear', 'cloudy', 'snowy', 'windy']
-                if (season === 'summer') {
-                    tempRange = [-5, 10]
-                } else {
-                    tempRange = [-30, -10]
-                }
-                break
-        }
-
-        const randomWeather = possibleWeather[Math.floor(Math.random() * possibleWeather.length)]
-        const randomTemp = Math.floor(Math.random() * (tempRange[1] - tempRange[0] + 1)) + tempRange[0]
-
-        setWeather(randomWeather)
-        setTemperature(randomTemp)
+        const result = rollWeather(climate, season)
+        setWeather(result.kind)
+        setTemperature(result.temperature)
     }
 
     return (

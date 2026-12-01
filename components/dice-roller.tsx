@@ -7,55 +7,22 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
-type DieType = "d4" | "d6" | "d8" | "d10" | "d12" | "d20" | "d100";
+import {
+    DIE_TYPES as diceTypes,
+    rollFormula,
+    rollSingle,
+    type DiceRoll,
+    type DieType,
+} from "@/core/dice";
 
-type RollResult = {
+type RollResult = DiceRoll & {
     id: string;
-    formula: string;
     timestamp: Date;
-    total: number;
-    details: {
-        dice: Array<{
-            type: string;
-            rolls: number[];
-            total: number;
-        }>;
-        modifier?: number;
-        advantage?: boolean;
-        disadvantage?: boolean;
-        d100Details?: {
-            tens: number;
-            ones: number;
-        };
-    };
 };
-
-const diceTypes: DieType[] = ["d4", "d6", "d8", "d10", "d12", "d20", "d100"];
 
 export function DiceRoller() {
     const [rolls, setRolls] = useState<RollResult[]>([]);
     const [customRoll, setCustomRoll] = useState("");
-
-    // Only ever called from click handlers below, never during render.
-    const rollDie = (sides: number): number => {
-        // eslint-disable-next-line react-hooks/purity
-        return Math.floor(Math.random() * sides) + 1;
-    };
-
-    const rollD100 = (): { result: number; tens: number; ones: number } => {
-        const tens = rollDie(10); // 1-10, where 10 = 0
-        const ones = rollDie(10); // 1-10, where 10 = 0
-
-        const tensValue = tens === 10 ? 0 : tens;
-        const onesValue = ones === 10 ? 0 : ones;
-
-        const result = tensValue * 10 + onesValue;
-        return {
-            result: result === 0 ? 100 : result,
-            tens: tensValue,
-            ones: onesValue,
-        };
-    };
 
     // Only ever called from click handlers below, never during render.
     const generateId = (): string => {
@@ -63,184 +30,29 @@ export function DiceRoller() {
         return Date.now().toString() + Math.random().toString(36).substr(2, 9);
     };
 
-    const handleRoll = (die: DieType) => {
-        const sides = parseInt(die.substring(1));
-        const rollId = generateId();
-
-        if (die === "d100") {
-            const d100Result = rollD100();
-            const newRoll: RollResult = {
-                id: rollId,
-                formula: die,
-                timestamp: new Date(),
-                total: d100Result.result,
-                details: {
-                    dice: [
-                        {
-                            type: die,
-                            rolls: [d100Result.result],
-                            total: d100Result.result,
-                        },
-                    ],
-                    d100Details: {
-                        tens: d100Result.tens,
-                        ones: d100Result.ones,
-                    },
-                },
-            };
-            setRolls((prev) => [newRoll, ...prev]);
-        } else {
-            const result = rollDie(sides);
-            const newRoll: RollResult = {
-                id: rollId,
-                formula: die,
-                timestamp: new Date(),
-                total: result,
-                details: {
-                    dice: [
-                        {
-                            type: die,
-                            rolls: [result],
-                            total: result,
-                        },
-                    ],
-                },
-            };
-            setRolls((prev) => [newRoll, ...prev]);
-        }
-    };
-
-    const handleAdvantageRoll = (die: DieType) => {
-        const sides = parseInt(die.substring(1));
-        const rollId = generateId();
-
-        const roll1 = rollDie(sides);
-        const roll2 = rollDie(sides);
-        const result = Math.max(roll1, roll2);
-
+    const addRoll = (roll: DiceRoll) => {
         const newRoll: RollResult = {
-            id: rollId,
-            formula: `${die} (Advantage)`,
+            ...roll,
+            id: generateId(),
             timestamp: new Date(),
-            total: result,
-            details: {
-                dice: [
-                    {
-                        type: die,
-                        rolls: [roll1, roll2],
-                        total: result,
-                    },
-                ],
-                advantage: true,
-            },
         };
         setRolls((prev) => [newRoll, ...prev]);
     };
 
-    const handleDisadvantageRoll = (die: DieType) => {
-        const sides = parseInt(die.substring(1));
-        const rollId = generateId();
+    const handleRoll = (die: DieType) => addRoll(rollSingle(die));
 
-        const roll1 = rollDie(sides);
-        const roll2 = rollDie(sides);
-        const result = Math.min(roll1, roll2);
+    const handleAdvantageRoll = (die: DieType) =>
+        addRoll(rollSingle(die, "advantage"));
 
-        const newRoll: RollResult = {
-            id: rollId,
-            formula: `${die} (Disadvantage)`,
-            timestamp: new Date(),
-            total: result,
-            details: {
-                dice: [
-                    {
-                        type: die,
-                        rolls: [roll1, roll2],
-                        total: result,
-                    },
-                ],
-                disadvantage: true,
-            },
-        };
-        setRolls((prev) => [newRoll, ...prev]);
-    };
-
-    const parseCustomRoll = (formula: string): RollResult | null => {
-        // Remove spaces and convert to lowercase
-        const cleanFormula = formula.replace(/\s/g, "").toLowerCase();
-
-        // Parse different patterns
-        // Pattern: XdY+Z, XdY-Z, XdY
-        const dicePattern = /(\d*)d(\d+)([+-]\d+)?/g;
-        const matches = [...cleanFormula.matchAll(dicePattern)];
-
-        if (matches.length === 0) return null;
-
-        const rollId = generateId();
-        let totalSum = 0;
-        const allDice: Array<{ type: string; rolls: number[]; total: number }> =
-            [];
-        let modifier = 0;
-
-        // Parse modifier from the end of the formula
-        const modifierMatch = cleanFormula.match(/([+-]\d+)$/);
-        if (modifierMatch) {
-            modifier = parseInt(modifierMatch[1]);
-        }
-
-        matches.forEach((match) => {
-            const numDice = parseInt(match[1]) || 1;
-            const sides = parseInt(match[2]);
-
-            if (sides === 100) {
-                // Special handling for d100
-                const d100Results = Array.from({ length: numDice }, () =>
-                    rollD100()
-                );
-                const rolls = d100Results.map((r) => r.result);
-                const total = rolls.reduce((sum, roll) => sum + roll, 0);
-
-                allDice.push({
-                    type: `${numDice}d100`,
-                    rolls,
-                    total,
-                });
-                totalSum += total;
-            } else {
-                // Regular dice
-                const rolls = Array.from({ length: numDice }, () =>
-                    rollDie(sides)
-                );
-                const total = rolls.reduce((sum, roll) => sum + roll, 0);
-
-                allDice.push({
-                    type: `${numDice}d${sides}`,
-                    rolls,
-                    total,
-                });
-                totalSum += total;
-            }
-        });
-
-        totalSum += modifier;
-
-        return {
-            id: rollId,
-            formula: cleanFormula,
-            timestamp: new Date(),
-            total: totalSum,
-            details: {
-                dice: allDice,
-                modifier: modifier !== 0 ? modifier : undefined,
-            },
-        };
-    };
+    const handleDisadvantageRoll = (die: DieType) =>
+        addRoll(rollSingle(die, "disadvantage"));
 
     const handleCustomRoll = () => {
         if (!customRoll.trim()) return;
 
-        const result = parseCustomRoll(customRoll);
+        const result = rollFormula(customRoll);
         if (result) {
-            setRolls((prev) => [result, ...prev]);
+            addRoll(result);
             setCustomRoll("");
         }
     };

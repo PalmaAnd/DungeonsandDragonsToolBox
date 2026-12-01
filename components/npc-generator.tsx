@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
+import { generateNpc, type Npc } from "@/core/generators/npc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import npcData from "@/data/npc-generator.json";
 import {
     User,
     Scroll,
@@ -13,109 +13,11 @@ import {
     MessageCircle,
 } from "lucide-react";
 
-type NPC = {
-    name: string;
-    race: {
-        name: string;
-        description: string;
-        traits: string[];
-    };
-    class: {
-        name: string;
-        description: string;
-        skills: string[];
-    };
-    alignment: {
-        name: string;
-        description: string;
-    };
-    trait: string;
-    quirk: string;
-    occupation: string;
-    goal: string;
-    appearance: string;
-    personality: string;
-};
-
-function getRandomItem<T>(array: T[]): T {
-    return array[Math.floor(Math.random() * array.length)];
-}
-
-function generateAppearance(race: string): string {
-    const heights = ["short", "average height", "tall", "very tall"];
-    const builds = ["slender", "athletic", "stocky", "muscular", "plump"];
-    const hairColors = ["black", "brown", "blonde", "red", "gray", "white"];
-    const hairStyles = ["long", "short", "curly", "straight", "wavy", "bald"];
-    const eyeColors = ["brown", "blue", "green", "gray", "amber", "hazel"];
-    const skinTones = ["fair", "tan", "olive", "brown", "dark"];
-    const distinguishingFeatures = [
-        "a scar on their face",
-        "a tattoo",
-        "an unusual eye color",
-        "a birthmark",
-        "missing teeth",
-        "callused hands",
-        "jewelry",
-        "unusual clothing",
-        "a distinctive voice",
-    ];
-
-    return `A ${getRandomItem(heights)}, ${getRandomItem(
-        builds
-    )} ${race} with ${getRandomItem(hairStyles)} ${getRandomItem(
-        hairColors
-    )} hair, ${getRandomItem(eyeColors)} eyes, and ${getRandomItem(
-        skinTones
-    )} skin. They have ${getRandomItem(distinguishingFeatures)}.`;
-}
-
-function generatePersonality(trait: string, quirk: string): string {
-    const speechPatterns = [
-        "speaks quickly",
-        "speaks slowly and deliberately",
-        "has a distinctive accent",
-        "uses complex vocabulary",
-        "speaks simply and directly",
-        "often interrupts others",
-        "rarely speaks unless necessary",
-    ];
-
-    return `${trait} in nature and ${getRandomItem(speechPatterns)}. ${quirk}.`;
-}
-
 export function NPCGenerator() {
-    const [npc, setNPC] = useState<NPC | null>(null);
+    const [npc, setNPC] = useState<Npc | null>(null);
 
     const generateNPC = () => {
-        const race = getRandomItem(npcData.races);
-        const charClass = getRandomItem(npcData.classes);
-        const alignment = getRandomItem(npcData.alignments);
-        const trait = getRandomItem(npcData.traits);
-        const quirk = getRandomItem(npcData.quirks);
-        const occupation = getRandomItem(npcData.occupations);
-        const goal = getRandomItem(npcData.goals);
-
-        // Generate name
-        const namePrefix = getRandomItem(npcData.namePrefixes);
-        const nameSuffix = getRandomItem(npcData.nameSuffixes);
-        const name = namePrefix + nameSuffix;
-
-        // Generate appearance and personality
-        const appearance = generateAppearance(race.name);
-        const personality = generatePersonality(trait, quirk);
-
-        setNPC({
-            name,
-            race,
-            class: charClass,
-            alignment,
-            trait,
-            quirk,
-            occupation,
-            goal,
-            appearance,
-            personality,
-        });
+        setNPC(generateNpc());
     };
 
     return (

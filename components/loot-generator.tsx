@@ -29,39 +29,12 @@ import {
     RefreshCw,
     Sparkles,
 } from "lucide-react";
-import lootData from "@/data/loot-generator.json";
-
-type LootItem = {
-    name: string;
-    description: string;
-    value: string;
-    type:
-        | "common"
-        | "uncommon"
-        | "rare"
-        | "veryRare"
-        | "legendary"
-        | "gem"
-        | "artObject";
-};
-
-type Loot = {
-    gold: number;
-    container: string;
-    items: LootItem[];
-};
-
-function getRandomItem<T>(array: T[]): T {
-    return array[Math.floor(Math.random() * array.length)];
-}
-
-function getRandomInt(min: number, max: number): number {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-function getRandomGold(min: number, max: number): number {
-    return getRandomInt(min, max);
-}
+import {
+    LOOT_TIERS,
+    generateLoot as rollLoot,
+    getLootTotalValue,
+    type Loot,
+} from "@/core/generators/loot";
 
 export function LootGenerator() {
     const [loot, setLoot] = useState<Loot | null>(null);
@@ -75,156 +48,21 @@ export function LootGenerator() {
         setIsLoading(true);
 
         setTimeout(() => {
-            const selectedTier =
-                lootData.tiers.find((t) => t.name === tier) ||
-                lootData.tiers[0];
-            const gold = getRandomGold(
-                selectedTier.goldRange[0],
-                selectedTier.goldRange[1]
+            setLoot(
+                rollLoot({
+                    tier,
+                    includeGems,
+                    includeArtObjects,
+                    includeMagicItems,
+                })
             );
-            const container = getRandomItem(lootData.containers);
-            const items: LootItem[] = [];
-
-            // Add common items
-            const commonItemCount = getRandomInt(1, 3);
-            for (let i = 0; i < commonItemCount; i++) {
-                const item = getRandomItem(lootData.items.common);
-                items.push({
-                    ...item,
-                    type: "common",
-                });
-            }
-
-            // Add gems based on chance
-            if (includeGems && Math.random() < selectedTier.gemChance) {
-                const gemCount = getRandomInt(1, 2);
-                for (let i = 0; i < gemCount; i++) {
-                    const gem = getRandomItem(lootData.gems);
-                    items.push({
-                        ...gem,
-                        type: "gem",
-                    });
-                }
-            }
-
-            // Add art objects based on chance
-            if (
-                includeArtObjects &&
-                Math.random() < selectedTier.artObjectChance
-            ) {
-                const artObject = getRandomItem(lootData.artObjects);
-                items.push({
-                    ...artObject,
-                    type: "artObject",
-                });
-            }
-
-            // Add magic items based on tier and chance
-            if (
-                includeMagicItems &&
-                Math.random() < selectedTier.magicItemChance
-            ) {
-                let magicItem;
-
-                switch (tier) {
-                    case "low":
-                        if (Math.random() < 0.8) {
-                            magicItem = getRandomItem(lootData.items.common);
-                            items.push({
-                                ...magicItem,
-                                type: "common",
-                            });
-                        } else {
-                            magicItem = getRandomItem(lootData.items.uncommon);
-                            items.push({
-                                ...magicItem,
-                                type: "uncommon",
-                            });
-                        }
-                        break;
-
-                    case "medium":
-                        if (Math.random() < 0.6) {
-                            magicItem = getRandomItem(lootData.items.uncommon);
-                            items.push({
-                                ...magicItem,
-                                type: "uncommon",
-                            });
-                        } else {
-                            magicItem = getRandomItem(lootData.items.rare);
-                            items.push({
-                                ...magicItem,
-                                type: "rare",
-                            });
-                        }
-                        break;
-
-                    case "high":
-                        if (Math.random() < 0.5) {
-                            magicItem = getRandomItem(lootData.items.rare);
-                            items.push({
-                                ...magicItem,
-                                type: "rare",
-                            });
-                        } else {
-                            magicItem = getRandomItem(lootData.items.veryRare);
-                            items.push({
-                                ...magicItem,
-                                type: "veryRare",
-                            });
-                        }
-                        break;
-
-                    case "legendary":
-                        if (Math.random() < 0.7) {
-                            magicItem = getRandomItem(lootData.items.veryRare);
-                            items.push({
-                                ...magicItem,
-                                type: "veryRare",
-                            });
-                        } else {
-                            magicItem = getRandomItem(lootData.items.legendary);
-                            items.push({
-                                ...magicItem,
-                                type: "legendary",
-                            });
-                        }
-                        break;
-                }
-            }
-
-            setLoot({
-                gold,
-                container,
-                items,
-            });
-
             setIsLoading(false);
         }, 500); // Simulate loading for better UX
     };
 
     const getTotalValue = () => {
         if (!loot) return "0 gp";
-
-        let total = loot.gold;
-
-        loot.items.forEach((item) => {
-            const valueMatch = item.value.match(/(\d+,?\d*)/g);
-            if (valueMatch) {
-                const valueStr = valueMatch[0].replace(/,/g, "");
-                const value = Number.parseInt(valueStr);
-
-                if (item.value.includes("cp")) {
-                    total += value / 100;
-                } else if (item.value.includes("sp")) {
-                    total += value / 10;
-                } else {
-                    total += value;
-                }
-            }
-        });
-
-        return `${Math.round(total)} gp`;
+        return `${getLootTotalValue(loot)} gp`;
     };
 
     const getItemRarityColor = (type: string) => {
@@ -311,7 +149,7 @@ export function LootGenerator() {
                                     <SelectValue placeholder="Select tier" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {lootData.tiers.map((t) => (
+                                    {LOOT_TIERS.map((t) => (
                                         <SelectItem key={t.name} value={t.name}>
                                             {t.label}
                                         </SelectItem>
