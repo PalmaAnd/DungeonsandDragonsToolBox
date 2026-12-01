@@ -6,7 +6,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "vitest run",
+    "typecheck:core": "tsc -p core/tsconfig.json"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.1",
@@ -39,7 +41,8 @@
     "eslint-config-next": "^16.3.1",
     "postcss": "^8",
     "tailwindcss": "^4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "@types/react": "19.3.0",

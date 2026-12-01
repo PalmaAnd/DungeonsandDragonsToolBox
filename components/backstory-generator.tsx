@@ -3,52 +3,19 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-    origins,
-    motivations,
-    events,
-    connections,
-} from "@/data/backstory-generator.json";
+import { generateBackstory, type Backstory } from "@/core/generators/backstory";
 import { Star, Heart, Shield, Users } from "lucide-react";
-
-interface Backstory {
-    origin: {
-        text: string;
-        hooks: string[];
-    };
-    motivation: {
-        text: string;
-        complications: string[];
-    };
-    event: {
-        text: string;
-        consequences: string[];
-    };
-    connection: {
-        text: string;
-        details: string[];
-    };
-}
-
-function getRandomItem<T>(array: T[]): T {
-    return array[Math.floor(Math.random() * array.length)];
-}
 
 export function BackstoryGenerator() {
     const [backstory, setBackstory] = useState<Backstory | null>(null);
 
-    const generateBackstory = () => {
-        setBackstory({
-            origin: getRandomItem(origins),
-            motivation: getRandomItem(motivations),
-            event: getRandomItem(events),
-            connection: getRandomItem(connections),
-        });
+    const handleGenerate = () => {
+        setBackstory(generateBackstory());
     };
 
     return (
         <div className="space-y-6">
-            <Button onClick={generateBackstory}>Generate Backstory</Button>
+            <Button onClick={handleGenerate}>Generate Backstory</Button>
             {backstory && (
                 <Card>
                     <CardHeader>

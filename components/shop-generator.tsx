@@ -24,183 +24,19 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Store, User, Package, Coins, RefreshCw } from "lucide-react";
 
-// Define types
-type ShopStatus = "poor" | "modest" | "prosperous" | "wealthy" | "luxurious";
-type ItemRarity = "Common" | "Uncommon" | "Rare" | "Very Rare" | "Legendary";
-
-interface Item {
-    name: string;
-    type: string;
-    description: string;
-    basePrice: number;
-    rarity?: string;
-    adjustedPrice?: number;
-}
-
-interface ShopDetails {
-    name: string;
-    shopkeeperName: string;
-    shopkeeperRace: string;
-    shopkeeperTrait: string;
-    shopkeeperQuirk: string;
-    atmosphere: string;
-    specialty: string;
-    status: ShopStatus;
-    priceModifier: number;
-}
+// Generation logic lives in core/generators/shop.ts
+import {
+    generateShopDetails,
+    generateShopInventory,
+    type ShopData,
+    type ShopDetails,
+    type ShopItem as Item,
+    type ShopStatus,
+} from "@/core/generators/shop";
 
 interface ShopGeneratorProps {
-    itemsData: {
-        magicalItems: Item[];
-        normalItems: Item[];
-        shopNames: string[];
-        shopkeeperRaces: string[];
-        shopkeeperTraits: string[];
-        shopkeeperQuirks: string[];
-        shopAtmospheres: string[];
-        shopSpecialties: string[];
-    };
+    itemsData: ShopData;
 }
-
-// Helper functions
-const getRandomItem = <T,>(array: T[]): T => {
-    return array[Math.floor(Math.random() * array.length)];
-};
-
-const generateShopkeeperName = (): string => {
-    const firstNames = [
-        "Aldric",
-        "Elara",
-        "Thorne",
-        "Lyra",
-        "Gareth",
-        "Seraphina",
-        "Dorian",
-        "Isolde",
-        "Cedric",
-        "Rowena",
-        "Finnian",
-        "Thalia",
-        "Orion",
-        "Elowen",
-        "Alaric",
-        "Octavia",
-    ];
-    const lastNames = [
-        "Blackwood",
-        "Silverstone",
-        "Thornfield",
-        "Nightshade",
-        "Brightwater",
-        "Ironheart",
-        "Stormwind",
-        "Moonshadow",
-        "Flameheart",
-        "Frostweaver",
-        "Starfall",
-        "Wildborne",
-    ];
-    return `${getRandomItem(firstNames)} ${getRandomItem(lastNames)}`;
-};
-
-const getStatusPriceModifier = (status: ShopStatus): number => {
-    switch (status) {
-        case "poor":
-            return 0.8;
-        case "modest":
-            return 1.0;
-        case "prosperous":
-            return 1.2;
-        case "wealthy":
-            return 1.5;
-        case "luxurious":
-            return 2.0;
-        default:
-            return 1.0;
-    }
-};
-
-const getRarityChances = (status: ShopStatus) => {
-    switch (status) {
-        case "poor":
-            return {
-                common: 0.8,
-                uncommon: 0.2,
-                rare: 0.0,
-                veryRare: 0.0,
-                legendary: 0.0,
-            };
-        case "modest":
-            return {
-                common: 0.6,
-                uncommon: 0.35,
-                rare: 0.05,
-                veryRare: 0.0,
-                legendary: 0.0,
-            };
-        case "prosperous":
-            return {
-                common: 0.4,
-                uncommon: 0.4,
-                rare: 0.15,
-                veryRare: 0.05,
-                legendary: 0.0,
-            };
-        case "wealthy":
-            return {
-                common: 0.2,
-                uncommon: 0.4,
-                rare: 0.3,
-                veryRare: 0.09,
-                legendary: 0.01,
-            };
-        case "luxurious":
-            return {
-                common: 0.1,
-                uncommon: 0.3,
-                rare: 0.4,
-                veryRare: 0.15,
-                legendary: 0.05,
-            };
-        default:
-            return {
-                common: 0.6,
-                uncommon: 0.3,
-                rare: 0.1,
-                veryRare: 0.0,
-                legendary: 0.0,
-            };
-    }
-};
-
-const filterItemsByRarity = (
-    items: Item[],
-    rarityChances: { [key: string]: number }
-): Item[] => {
-    return items.filter((item) => {
-        if (!item.rarity) return Math.random() < rarityChances.common;
-
-        const rarity = item.rarity.toLowerCase();
-        if (rarity.includes("common"))
-            return Math.random() < rarityChances.common;
-        if (rarity.includes("uncommon"))
-            return Math.random() < rarityChances.uncommon;
-        if (rarity.includes("rare") && !rarity.includes("very"))
-            return Math.random() < rarityChances.rare;
-        if (rarity.includes("very rare"))
-            return Math.random() < rarityChances.veryRare;
-        if (rarity.includes("legendary"))
-            return Math.random() < rarityChances.legendary;
-
-        return Math.random() < rarityChances.common;
-    });
-};
-
-const adjustItemPrice = (item: Item, priceModifier: number): number => {
-    // Add some randomness to the price
-    const randomFactor = 0.9 + Math.random() * 0.2; // Between 0.9 and 1.1
-    return Math.round(item.basePrice * priceModifier * randomFactor);
-};
 
 export function ShopGenerator({ itemsData }: ShopGeneratorProps) {
     const [shopDetails, setShopDetails] = useState<ShopDetails | null>(null);
@@ -210,139 +46,16 @@ export function ShopGenerator({ itemsData }: ShopGeneratorProps) {
     const [cart, setCart] = useState<Item[]>([]);
 
     const generateShop = () => {
-        // Generate shop details
-        const name = getRandomItem(itemsData.shopNames);
-        const shopkeeperName = generateShopkeeperName();
-        const shopkeeperRace = getRandomItem(itemsData.shopkeeperRaces);
-        const shopkeeperTrait = getRandomItem(itemsData.shopkeeperTraits);
-        const shopkeeperQuirk = getRandomItem(itemsData.shopkeeperQuirks);
-        const atmosphere = getRandomItem(itemsData.shopAtmospheres);
-        const specialty = getRandomItem(itemsData.shopSpecialties);
-        const priceModifier = getStatusPriceModifier(shopStatus);
-
-        setShopDetails({
-            name,
-            shopkeeperName,
-            shopkeeperRace,
-            shopkeeperTrait,
-            shopkeeperQuirk,
-            atmosphere,
-            specialty,
-            status: shopStatus,
-            priceModifier,
-        });
-
-        // Generate inventory
-        generateInventory(shopStatus, priceModifier);
-
-        // Reset cart
+        const details = generateShopDetails(shopStatus, undefined, itemsData);
+        setShopDetails(details);
+        generateInventory(details.status, details.priceModifier);
         setCart([]);
     };
 
     const generateInventory = (status: ShopStatus, priceModifier: number) => {
-        const rarityChances = getRarityChances(status);
-
-        // Filter items based on rarity chances
-        const availableMagicalItems = filterItemsByRarity(
-            itemsData.magicalItems,
-            rarityChances
+        setInventory(
+            generateShopInventory(status, priceModifier, undefined, itemsData)
         );
-        const availableNormalItems = itemsData.normalItems;
-
-        // Determine number of items based on shop status
-        let magicalItemCount = 0;
-        let normalItemCount = 0;
-
-        switch (status) {
-            case "poor":
-                magicalItemCount = Math.floor(Math.random() * 2); // 0-1
-                normalItemCount = 5 + Math.floor(Math.random() * 6); // 5-10
-                break;
-            case "modest":
-                magicalItemCount = 1 + Math.floor(Math.random() * 3); // 1-3
-                normalItemCount = 8 + Math.floor(Math.random() * 8); // 8-15
-                break;
-            case "prosperous":
-                magicalItemCount = 3 + Math.floor(Math.random() * 4); // 3-6
-                normalItemCount = 10 + Math.floor(Math.random() * 11); // 10-20
-                break;
-            case "wealthy":
-                magicalItemCount = 5 + Math.floor(Math.random() * 6); // 5-10
-                normalItemCount = 15 + Math.floor(Math.random() * 11); // 15-25
-                break;
-            case "luxurious":
-                magicalItemCount = 8 + Math.floor(Math.random() * 8); // 8-15
-                normalItemCount = 20 + Math.floor(Math.random() * 11); // 20-30
-                break;
-        }
-
-        // Select random items
-        const selectedMagicalItems: Item[] = [];
-        const selectedNormalItems: Item[] = [];
-
-        // Helper function to select random items without duplicates
-        const selectRandomItems = (items: Item[], count: number): Item[] => {
-            const selected: Item[] = [];
-            const available = [...items];
-
-            for (let i = 0; i < count && available.length > 0; i++) {
-                const randomIndex = Math.floor(
-                    Math.random() * available.length
-                );
-                const item = available.splice(randomIndex, 1)[0];
-
-                // Adjust price based on shop status
-                const adjustedItem = {
-                    ...item,
-                    adjustedPrice: adjustItemPrice(item, priceModifier),
-                };
-
-                selected.push(adjustedItem);
-            }
-
-            return selected;
-        };
-
-        if (availableMagicalItems.length > 0) {
-            selectedMagicalItems.push(
-                ...selectRandomItems(availableMagicalItems, magicalItemCount)
-            );
-        }
-
-        if (availableNormalItems.length > 0) {
-            selectedNormalItems.push(
-                ...selectRandomItems(availableNormalItems, normalItemCount)
-            );
-        }
-
-        // Combine and sort inventory
-        const newInventory = [...selectedMagicalItems, ...selectedNormalItems];
-        newInventory.sort((a, b) => {
-            // Sort by type first
-            if (a.type !== b.type) return a.type.localeCompare(b.type);
-
-            // Then by rarity (if applicable)
-            const rarityOrder = {
-                Common: 1,
-                Uncommon: 2,
-                Rare: 3,
-                "Very Rare": 4,
-                Legendary: 5,
-            };
-            const aRarity = a.rarity
-                ? rarityOrder[a.rarity as ItemRarity] || 0
-                : 0;
-            const bRarity = b.rarity
-                ? rarityOrder[b.rarity as ItemRarity] || 0
-                : 0;
-
-            if (aRarity !== bRarity) return bRarity - aRarity;
-
-            // Finally by name
-            return a.name.localeCompare(b.name);
-        });
-
-        setInventory(newInventory);
     };
 
     const addToCart = (item: Item) => {

@@ -15,112 +15,12 @@ import {
     ChevronDown,
     ChevronUp,
 } from "lucide-react";
-import { generateTavernName, generateNpcName } from "@/lib/generator";
-
-const atmospheres = [
-    "Cozy",
-    "Rowdy",
-    "Mysterious",
-    "Elegant",
-    "Seedy",
-    "Rustic",
-    "Luxurious",
-    "Haunted",
-    "Festive",
-    "Quiet",
-];
-const tavernTypes = ["Inn", "Pub", "Tavern", "Alehouse", "Brewery"];
-
-const specialties = [
-    "Hearty stew",
-    "Exotic ales",
-    "Spiced wine",
-    "Roasted meats",
-    "Freshly baked pies",
-    "Seafood platter",
-    "Vegetarian feast",
-    "Dragon pepper wings",
-    "Dwarven ale",
-    "Elven bread",
-    "Mystery meat",
-    "Goblin grog",
-    "Phoenix feather soup",
-    "Giant's brew",
-];
-
-const entertainments = [
-    "Live bard performances",
-    "Dice games",
-    "Arm wrestling contests",
-    "Storytelling nights",
-    "Magic shows",
-    "Dancing",
-    "Trivia contests",
-    "Karaoke nights",
-    "Poetry readings",
-    "Puppet shows",
-    "Juggling acts",
-    "Fire breathing",
-    "Sword swallowing",
-    "Acrobatics",
-];
-
-const locations = [
-    "Near the city gate",
-    "In the heart of the market",
-    "By the river",
-    "On the outskirts of town",
-    "Next to the blacksmith",
-    "Near the docks",
-    "In the forest",
-    "On a hilltop",
-    "In a hidden alley",
-    "Beside the castle",
-];
-
-const reputations = [
-    "Well-known for its hospitality",
-    "Feared for its rowdy patrons",
-    "Famous for its delicious food",
-    "Renowned for its entertainment",
-    "Infamous for its shady dealings",
-    "Celebrated for its cleanliness",
-    "Notorious for its brawls",
-    "Loved for its friendly staff",
-    "Hated for its high prices",
-    "Admired for its unique decor",
-];
-
-function getRandomItem<T>(array: T[]): T {
-    return array[Math.floor(Math.random() * array.length)];
-}
+import { generateTavern, type Tavern } from "@/core/generators/tavern";
 
 export default function TavernGenerator() {
-    const [tavern, setTavern] = useState<{
-        name: string;
-        type: string;
-        atmosphere: string;
-        specialty: string;
-        entertainment: string;
-        patronCount: number;
-        owner: string;
-        location: string;
-        reputation: string;
-    } | null>(null);
+    const [tavern, setTavern] = useState<Tavern | null>(null);
 
-    const [savedTaverns, setSavedTaverns] = useState<
-        {
-            name: string;
-            type: string;
-            atmosphere: string;
-            specialty: string;
-            entertainment: string;
-            patronCount: number;
-            owner: string;
-            location: string;
-            reputation: string;
-        }[]
-    >([]);
+    const [savedTaverns, setSavedTaverns] = useState<Tavern[]>([]);
 
     const [expandedTaverns, setExpandedTaverns] = useState<Set<number>>(
         new Set()
@@ -136,18 +36,8 @@ export default function TavernGenerator() {
         }
     }, []);
 
-    const generateTavern = () => {
-        setTavern({
-            name: generateTavernName(),
-            type: getRandomItem(tavernTypes),
-            atmosphere: getRandomItem(atmospheres),
-            specialty: getRandomItem(specialties),
-            entertainment: getRandomItem(entertainments),
-            patronCount: Math.floor(Math.random() * 50) + 10,
-            owner: generateNpcName(),
-            location: getRandomItem(locations),
-            reputation: getRandomItem(reputations),
-        });
+    const handleGenerate = () => {
+        setTavern(generateTavern());
     };
 
     const saveTavern = () => {
@@ -177,7 +67,7 @@ export default function TavernGenerator() {
         <div className="container mx-auto px-4 py-8">
             <h1 className="text-3xl font-bold mb-6">Tavern Generator</h1>
 
-            <Button onClick={generateTavern} className="w-full mb-6">
+            <Button onClick={handleGenerate} className="w-full mb-6">
                 Generate Tavern
             </Button>
 
