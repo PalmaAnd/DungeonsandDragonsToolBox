@@ -17,6 +17,7 @@ import {
 } from "./rules";
 import { calculateSpellSlots, getClassFeaturesByLevel } from "./calculations";
 import enhanced from "../../data/enhanced-character.json";
+import { ENHANCED_CHARACTER_DATA } from "./data";
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 
@@ -103,6 +104,11 @@ describe("calculations use the full tables", () => {
         expect(getClassFeaturesByLevel(1, "Fighter")).toEqual(["Fighting Style", "Second Wind"]);
         expect(getClassFeaturesByLevel(20, "Wizard")).toEqual(["Signature Spells"]);
         expect(getClassFeaturesByLevel(10, "Rogue")).toEqual(["Ability Score Improvement"]);
+    });
+
+    it("exposes the character data through core", () => {
+        expect(Object.keys(ENHANCED_CHARACTER_DATA.races)).toContain("Tiefling");
+        expect(ENHANCED_CHARACTER_DATA.equipment.armor.length).toBeGreaterThan(5);
     });
 
     it("includes the SRD races", () => {
