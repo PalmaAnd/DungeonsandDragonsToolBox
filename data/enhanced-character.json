@@ -717,6 +717,53 @@
                     "traits": ["Stout Resilience"]
                 }
             ]
+        },
+        "Dragonborn": {
+            "abilityScoreIncrease": { "strength": 2, "charisma": 1 },
+            "size": "Medium",
+            "speed": 30,
+            "languages": ["Common", "Draconic"],
+            "traits": ["Draconic Ancestry", "Breath Weapon", "Damage Resistance"]
+        },
+        "Gnome": {
+            "abilityScoreIncrease": { "intelligence": 2 },
+            "size": "Small",
+            "speed": 25,
+            "languages": ["Common", "Gnomish"],
+            "traits": ["Darkvision", "Gnome Cunning"],
+            "subraces": [
+                {
+                    "name": "Rock Gnome",
+                    "abilityScoreIncrease": { "constitution": 1 },
+                    "traits": ["Artificer's Lore", "Tinker"]
+                }
+            ]
+        },
+        "Half-Elf": {
+            "abilityScoreIncrease": { "charisma": 2 },
+            "size": "Medium",
+            "speed": 30,
+            "languages": ["Common", "Elvish", "One extra language"],
+            "traits": [
+                "Darkvision",
+                "Fey Ancestry",
+                "Skill Versatility",
+                "+1 to two other ability scores of your choice"
+            ]
+        },
+        "Half-Orc": {
+            "abilityScoreIncrease": { "strength": 2, "constitution": 1 },
+            "size": "Medium",
+            "speed": 30,
+            "languages": ["Common", "Orc"],
+            "traits": ["Darkvision", "Menacing", "Relentless Endurance", "Savage Attacks"]
+        },
+        "Tiefling": {
+            "abilityScoreIncrease": { "intelligence": 1, "charisma": 2 },
+            "size": "Medium",
+            "speed": 30,
+            "languages": ["Common", "Infernal"],
+            "traits": ["Darkvision", "Hellish Resistance", "Infernal Legacy"]
         }
     },
     "backgrounds": [

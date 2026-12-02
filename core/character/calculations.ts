@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Character calculation utilities
 import type { EnhancedCharacterData } from "./types";
+import { CLASS_RULES, spellSlotsFor } from "./rules";
 
 export const calculateRacialBonuses = (
     race: string,
@@ -70,73 +71,30 @@ export const calculateHitPointsForLevel = (
     return Math.max(1, hitPoints); // Minimum 1 HP
 };
 
+const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"];
+
+/** Spell slots for a single-class character, keyed "1st", "2nd", … (SRD 5.1, levels 1–20). */
 export const calculateSpellSlots = (
     level: number,
     className: string
 ): Record<string, number> => {
-    const spellSlotProgression: Record<
-        string,
-        Record<number, Record<string, number>>
-    > = {
-        Wizard: {
-            1: { "1st": 2 },
-            2: { "1st": 3 },
-            3: { "1st": 4, "2nd": 2 },
-            4: { "1st": 4, "2nd": 3 },
-            5: { "1st": 4, "2nd": 3, "3rd": 2 },
-            // ... more levels would be added
-        },
-        Sorcerer: {
-            1: { "1st": 2 },
-            2: { "1st": 3 },
-            3: { "1st": 4, "2nd": 2 },
-            4: { "1st": 4, "2nd": 3 },
-            5: { "1st": 4, "2nd": 3, "3rd": 2 },
-        },
-        Warlock: {
-            1: { "1st": 1 },
-            2: { "1st": 2 },
-            3: { "2nd": 2 },
-            4: { "2nd": 2 },
-            5: { "3rd": 2 },
-        },
-        // Add more classes as needed
-    };
-
-    return spellSlotProgression[className]?.[level] || {};
+    const rules = CLASS_RULES[className];
+    if (!rules) return {};
+    const slots: Record<string, number> = {};
+    spellSlotsFor(rules.caster, level).forEach((count, index) => {
+        if (count > 0) slots[ORDINALS[index] ?? `${index + 1}th`] = count;
+    });
+    return slots;
 };
 
+/** Class features gained at exactly this level (SRD 5.1 names). */
 export const getClassFeaturesByLevel = (
     level: number,
     className: string,
-    subclass?: string
+    // Subclass features are listed generically ("… feature"); kept for API compatibility.
+    _subclass?: string
 ): string[] => {
-    const features: Record<string, Record<number, string[]>> = {
-        Fighter: {
-            1: ["Fighting Style", "Second Wind"],
-            2: ["Action Surge"],
-            3: ["Martial Archetype"],
-            4: ["Ability Score Improvement"],
-            5: ["Extra Attack"],
-        },
-        Wizard: {
-            1: ["Spellcasting", "Arcane Recovery"],
-            2: ["Arcane Tradition"],
-            3: ["Cantrip Formulas"],
-            4: ["Ability Score Improvement"],
-            5: ["Arcane Tradition Feature"],
-        },
-        // Add more classes
-    };
-
-    const classFeatures = features[className]?.[level] || [];
-
-    // Add subclass-specific features if needed
-    if (subclass) {
-        // This would contain subclass-specific features
-    }
-
-    return classFeatures;
+    return [...(CLASS_RULES[className]?.features[level - 1] ?? [])];
 };
 
 export const calculateArmorClass = (
