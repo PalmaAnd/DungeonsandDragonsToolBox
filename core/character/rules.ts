@@ -444,3 +444,32 @@ export const POINT_BUY_COST: Record<number, number> = { 8: 0, 9: 1, 10: 2, 11: 3
 export function averageHitDie(hitDie: number): number {
     return Math.floor(hitDie / 2) + 1;
 }
+
+export type ArmorRules = {
+    name: string;
+    category: "light" | "medium" | "heavy";
+    /** Base AC. */
+    base: number;
+    /** Max Dex bonus added (null = unlimited, 0 = none). */
+    dexCap: number | null;
+    stealthDisadvantage: boolean;
+    /** Minimum Strength to avoid a speed penalty. */
+    strength?: number;
+};
+
+/** SRD armor table. A shield adds +2 AC on top. */
+export const ARMOR: readonly ArmorRules[] = [
+    { name: "Padded", category: "light", base: 11, dexCap: null, stealthDisadvantage: true },
+    { name: "Leather", category: "light", base: 11, dexCap: null, stealthDisadvantage: false },
+    { name: "Studded leather", category: "light", base: 12, dexCap: null, stealthDisadvantage: false },
+    { name: "Hide", category: "medium", base: 12, dexCap: 2, stealthDisadvantage: false },
+    { name: "Chain shirt", category: "medium", base: 13, dexCap: 2, stealthDisadvantage: false },
+    { name: "Scale mail", category: "medium", base: 14, dexCap: 2, stealthDisadvantage: true },
+    { name: "Breastplate", category: "medium", base: 14, dexCap: 2, stealthDisadvantage: false },
+    { name: "Half plate", category: "medium", base: 15, dexCap: 2, stealthDisadvantage: true },
+    { name: "Ring mail", category: "heavy", base: 14, dexCap: 0, stealthDisadvantage: true },
+    { name: "Chain mail", category: "heavy", base: 16, dexCap: 0, stealthDisadvantage: true, strength: 13 },
+    { name: "Splint", category: "heavy", base: 17, dexCap: 0, stealthDisadvantage: true, strength: 15 },
+    { name: "Plate", category: "heavy", base: 18, dexCap: 0, stealthDisadvantage: true, strength: 15 },
+];
+export const SHIELD_AC_BONUS = 2;

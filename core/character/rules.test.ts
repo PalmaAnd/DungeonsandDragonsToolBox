@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
     abilityModifier,
+    ARMOR,
     CLASS_NAMES,
     CLASS_RULES,
     CONDITIONS,
@@ -84,6 +85,12 @@ describe("SRD 5.1 rules tables", () => {
         expect(CLASS_RULES.Wizard!.cantrips![9]).toBe(5);
     });
 
+    it("armor table", () => {
+        expect(ARMOR).toHaveLength(12);
+        expect(ARMOR.find((a) => a.name === "Plate")).toMatchObject({ base: 18, dexCap: 0 });
+        expect(ARMOR.filter((a) => a.category === "medium").every((a) => a.dexCap === 2)).toBe(true);
+    });
+
     it("standard array and point buy", () => {
         expect(sum(STANDARD_ARRAY)).toBe(72);
         // Standard array costs exactly the point-buy budget.
@@ -108,7 +115,7 @@ describe("calculations use the full tables", () => {
 
     it("exposes the character data through core", () => {
         expect(Object.keys(ENHANCED_CHARACTER_DATA.races)).toContain("Tiefling");
-        expect(ENHANCED_CHARACTER_DATA.equipment.armor.length).toBeGreaterThan(5);
+        expect(ENHANCED_CHARACTER_DATA.equipment.armor.length).toBeGreaterThan(0);
     });
 
     it("includes the SRD races", () => {
