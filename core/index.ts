@@ -4,7 +4,7 @@
 // relative imports, so other apps (e.g. CampaignManager, which includes this
 // repo as a git submodule) can import it directly.
 
-export const CORE_VERSION = "1.0.0";
+export const CORE_VERSION = "1.1.0";
 
 export * from "./rng";
 export * from "./dice";
@@ -19,3 +19,4 @@ export * from "./compendium/spells";
 export * from "./compendium/items";
 export * from "./character/types";
 export * from "./character/calculations";
+export * from "./character/rules";
