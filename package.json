@@ -41,7 +41,7 @@
     "eslint-config-next": "^16.3.1",
     "postcss": "^8",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5",
+    "typescript": "^7",
     "vitest": "^5.1.2"
   },
   "overrides": {
